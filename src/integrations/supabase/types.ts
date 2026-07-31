@@ -14,7 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      practice_logs: {
+        Row: {
+          data_pratica: string
+          id: string
+          mantras_desta_sessao: number
+          observacoes: string | null
+          sadhana_id: string
+          user_id: string
+          voltas_realizadas: number
+        }
+        Insert: {
+          data_pratica?: string
+          id?: string
+          mantras_desta_sessao?: number
+          observacoes?: string | null
+          sadhana_id: string
+          user_id: string
+          voltas_realizadas: number
+        }
+        Update: {
+          data_pratica?: string
+          id?: string
+          mantras_desta_sessao?: number
+          observacoes?: string | null
+          sadhana_id?: string
+          user_id?: string
+          voltas_realizadas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_logs_sadhana_id_fkey"
+            columns: ["sadhana_id"]
+            isOneToOne: false
+            referencedRelation: "sadhanas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          theme_preference: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          theme_preference?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          theme_preference?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      sadhanas: {
+        Row: {
+          created_at: string
+          id: string
+          mantra_executado: string
+          meta_total_mantras: number
+          nome_sadhana: string
+          user_id: string
+          voltas_por_sessao_padrao: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mantra_executado: string
+          meta_total_mantras?: number
+          nome_sadhana: string
+          user_id: string
+          voltas_por_sessao_padrao?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mantra_executado?: string
+          meta_total_mantras?: number
+          nome_sadhana?: string
+          user_id?: string
+          voltas_por_sessao_padrao?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
