@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthenticatedCompartilharRouteImport } from './routes/_authenticated/compartilhar'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedNovaSadhanaRouteImport } from './routes/_authenticated/nova-sadhana'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
@@ -38,6 +39,12 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCompartilharRoute =
+  AuthenticatedCompartilharRouteImport.update({
+    id: '/compartilhar',
+    path: '/compartilhar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -69,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
+  '/compartilhar': typeof AuthenticatedCompartilharRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/nova-sadhana': typeof AuthenticatedNovaSadhanaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
@@ -79,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
+  '/compartilhar': typeof AuthenticatedCompartilharRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/nova-sadhana': typeof AuthenticatedNovaSadhanaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
@@ -91,6 +100,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
+  '/_authenticated/compartilhar': typeof AuthenticatedCompartilharRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/nova-sadhana': typeof AuthenticatedNovaSadhanaRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/login'
+    | '/compartilhar'
     | '/dashboard'
     | '/nova-sadhana'
     | '/perfil'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/login'
+    | '/compartilhar'
     | '/dashboard'
     | '/nova-sadhana'
     | '/perfil'
@@ -124,6 +136,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/cadastro'
     | '/login'
+    | '/_authenticated/compartilhar'
     | '/_authenticated/dashboard'
     | '/_authenticated/nova-sadhana'
     | '/_authenticated/perfil'
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/compartilhar': {
+      id: '/_authenticated/compartilhar'
+      path: '/compartilhar'
+      fullPath: '/compartilhar'
+      preLoaderRoute: typeof AuthenticatedCompartilharRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -207,6 +227,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCompartilharRoute: typeof AuthenticatedCompartilharRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedNovaSadhanaRoute: typeof AuthenticatedNovaSadhanaRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
@@ -215,6 +236,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCompartilharRoute: AuthenticatedCompartilharRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedNovaSadhanaRoute: AuthenticatedNovaSadhanaRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
