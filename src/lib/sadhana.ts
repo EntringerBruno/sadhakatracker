@@ -59,16 +59,21 @@ export function progressoPercentual(feitos: number, meta: number) {
   return Math.min(100, (feitos / meta) * 100);
 }
 
-export function formatNumber(value: number) {
-  return new Intl.NumberFormat("pt-BR").format(value);
+export function formatNumber(value: number, locale = "en-US") {
+  return new Intl.NumberFormat(locale).format(value);
 }
 
-export function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("pt-BR", {
+export function formatDate(iso: string, locale = "en-US") {
+  return new Date(iso).toLocaleString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+export async function deleteSadhana(id: string) {
+  const { error } = await supabase.from("sadhanas").delete().eq("id", id);
+  if (error) throw error;
 }
