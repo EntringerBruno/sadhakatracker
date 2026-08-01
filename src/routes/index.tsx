@@ -3,20 +3,21 @@ import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sadhana Tracker — acompanhe sua prática diária de mantras" },
+      { title: "Sadhana Tracker — track your daily mantra practice" },
       {
         name: "description",
         content:
-          "App minimalista para registrar voltas no mala Rudraksha, somar mantras (108 por volta) e acompanhar o progresso da sua Sadhana.",
+          "Minimalist app to log rounds on the Rudraksha mala, add up mantras (108 per round) and follow your Sadhana progress.",
       },
       { property: "og:title", content: "Sadhana Tracker" },
       {
         property: "og:description",
-        content: "Uma volta no mala = 108 mantras. Registre, acompanhe, contemple.",
+        content: "One round on the mala = 108 mantras. Log it, track it, contemplate.",
       },
     ],
   }),
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { session, loading } = useAuth();
+  const { t } = useT();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,18 +36,17 @@ function Index() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <p className="text-[10px] uppercase tracking-widest-sm text-muted-foreground">
-        Om · 108 · Rudraksha
+        {t("landing.eyebrow")}
       </p>
       <h1 className="mt-6 max-w-xl font-serif text-4xl leading-tight sm:text-5xl">
-        Sadhana Tracker
+        {t("brand.name")}
       </h1>
       <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Registre suas voltas no mala. Cada volta são 108 mantras — somados
-        automaticamente ao seu caminho até a meta.
+        {t("landing.lede")}
       </p>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button asChild size="lg" className="uppercase tracking-widest-sm text-xs">
-          <Link to="/cadastro">Criar conta</Link>
+          <Link to="/cadastro">{t("landing.signUp")}</Link>
         </Button>
         <Button
           asChild
@@ -53,7 +54,7 @@ function Index() {
           variant="outline"
           className="uppercase tracking-widest-sm text-xs"
         >
-          <Link to="/login">Entrar</Link>
+          <Link to="/login">{t("landing.signIn")}</Link>
         </Button>
       </div>
     </main>
