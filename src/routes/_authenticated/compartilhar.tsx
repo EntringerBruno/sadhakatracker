@@ -15,21 +15,22 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { formatNumber, logsQuery, sadhanasQuery, totalMantras } from "@/lib/sadhana";
 
 export const Route = createFileRoute("/_authenticated/compartilhar")({
   head: () => ({
     meta: [
-      { title: "Compartilhar — Sadhana Tracker" },
+      { title: "Share — Sadhana Tracker" },
       {
         name: "description",
         content:
-          "Gere um card minimalista com o progresso da sua sadhana e compartilhe como imagem.",
+          "Generate a minimalist card with your sadhana progress and share it as an image.",
       },
-      { property: "og:title", content: "Compartilhar — Sadhana Tracker" },
+      { property: "og:title", content: "Share — Sadhana Tracker" },
       {
         property: "og:description",
-        content: "Um card silencioso com seu mantra e seu progresso.",
+        content: "A quiet card with your mantra and your progress.",
       },
     ],
   }),
@@ -41,12 +42,13 @@ const CARD_H = 1350;
 
 function CompartilharPage() {
   const { theme, user } = useAuth();
+  const { t, locale } = useT();
   const sadhanas = useQuery(sadhanasQuery);
   const logs = useQuery(logsQuery);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [sadhanaId, setSadhanaId] = useState("");
-  const [frase, setFrase] = useState("Uma volta, 108 mantras, um passo.");
+  const [frase, setFrase] = useState(t("share.defaultPhrase"));
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -75,7 +77,7 @@ function CompartilharPage() {
 
       ctx.fillStyle = muted;
       ctx.font = "300 30px Karla, sans-serif";
-      ctx.fillText("SADHANA TRACKER", CARD_W / 2, 130);
+      ctx.fillText(t("share.cardBrand"), CARD_W / 2, 130);
 
       ctx.fillStyle = fg;
       ctx.font = "300 74px 'Cormorant Garamond', serif";
@@ -87,11 +89,11 @@ function CompartilharPage() {
 
       ctx.fillStyle = fg;
       ctx.font = "300 150px 'Cormorant Garamond', serif";
-      ctx.fillText(formatNumber(feitos), CARD_W / 2, 810);
+      ctx.fillText(formatNumber(feitos, locale), CARD_W / 2, 810);
 
       ctx.fillStyle = muted;
       ctx.font = "300 30px Karla, sans-serif";
-      ctx.fillText("MANTRAS RECITADOS", CARD_W / 2, 862);
+      ctx.fillText(t("share.cardMantras"), CARD_W / 2, 862);
 
       const pct = sadhana.meta_total_mantras
         ? Math.min(100, (feitos / sadhana.meta_total_mantras) * 100)
@@ -106,7 +108,10 @@ function CompartilharPage() {
       ctx.fillStyle = muted;
       ctx.font = "300 28px Karla, sans-serif";
       ctx.fillText(
-        `${pct.toFixed(1)}% de ${formatNumber(sadhana.meta_total_mantras)}`,
+        t("share.cardPercent", {
+          pct: pct.toFixed(1),
+          goal: formatNumber(sadhana.meta_total_mantras, locale),
+        }),
         CARD_W / 2,
         1020,
       );
@@ -138,17 +143,17 @@ function CompartilharPage() {
     } else {
       drawContent();
     }
-  }, [sadhana, feitos, frase, bgUrl, theme]);
+  }, [sadhana, feitos, frase, bgUrl, theme, locale, t]);
 
   async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file || !user) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Selecione um arquivo de imagem.");
+      toast.error(t("share.notImage"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 5 MB.");
+      toast.error(t("share.tooLarge"));
       return;
     }
     setUploading(true);
@@ -156,7 +161,7 @@ function CompartilharPage() {
     const { error } = await supabase.storage.from("share-cards").upload(path, file);
     if (error) {
       setUploading(false);
-      toast.error("Falha ao enviar a imagem.");
+      toast.error(t("share.uploadFailed"));
       return;
     }
     const { data } = await supabase.storage
@@ -165,7 +170,7 @@ function CompartilharPage() {
     setUploading(false);
     if (data?.signedUrl) {
       setBgUrl(data.signedUrl);
-      toast.success("Imagem de fundo aplicada.");
+      toast.success(t("share.applied"));
     }
   }
 
@@ -196,7 +201,7 @@ function CompartilharPage() {
           /* cancelado pelo usuário */
         }
       } else {
-        toast.info("Compartilhamento direto indisponível — baixando a imagem.");
+        toast.info(t("share.shareUnavailable"));
         download();
       }
     });
@@ -206,23 +211,25 @@ function CompartilharPage() {
     <main className="space-y-10">
       <header className="space-y-2">
         <p className="text-[10px] uppercase tracking-widest-sm text-muted-foreground">
-          Card de progresso
+          {t("share.eyebrow")}
         </p>
-        <h1 className="font-serif text-3xl">Compartilhar</h1>
+        <h1 className="font-serif text-3xl">{t("share.title")}</h1>
       </header>
 
       {lista.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Cadastre uma sadhana para gerar seu card.
+          {t("share.empty")}
         </p>
       ) : (
         <div className="grid gap-10 md:grid-cols-2">
           <div className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-widest-sm">Sadhana</Label>
+              <Label className="text-xs uppercase tracking-widest-sm">
+                {t("share.sadhana")}
+              </Label>
               <Select value={sadhanaId} onValueChange={setSadhanaId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Escolha uma sadhana" />
+                  <SelectValue placeholder={t("share.choose")} />
                 </SelectTrigger>
                 <SelectContent>
                   {lista.map((item) => (
@@ -236,7 +243,7 @@ function CompartilharPage() {
 
             <div className="space-y-2">
               <Label htmlFor="frase" className="text-xs uppercase tracking-widest-sm">
-                Frase
+                {t("share.phrase")}
               </Label>
               <Input
                 id="frase"
@@ -248,24 +255,24 @@ function CompartilharPage() {
 
             <div className="space-y-2">
               <Label htmlFor="bg" className="text-xs uppercase tracking-widest-sm">
-                Imagem de fundo
+                {t("share.background")}
               </Label>
               <Input id="bg" type="file" accept="image/*" onChange={handleUpload} />
               <p className="text-xs text-muted-foreground">
-                {uploading ? "Enviando…" : "PNG ou JPG, até 5 MB."}
+                {uploading ? t("share.uploading") : t("share.backgroundHint")}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Button onClick={download} className="text-xs uppercase tracking-widest-sm">
-                Baixar PNG
+                {t("share.download")}
               </Button>
               <Button
                 onClick={share}
                 variant="outline"
                 className="text-xs uppercase tracking-widest-sm"
               >
-                Compartilhar
+                {t("share.share")}
               </Button>
               {bgUrl && (
                 <Button
@@ -273,7 +280,7 @@ function CompartilharPage() {
                   variant="ghost"
                   className="text-xs uppercase tracking-widest-sm"
                 >
-                  Remover fundo
+                  {t("share.removeBackground")}
                 </Button>
               )}
             </div>
