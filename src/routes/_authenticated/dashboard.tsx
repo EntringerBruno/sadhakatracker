@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ProgressBar } from "@/components/progress-meter";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { formatNumber, logsQuery, sadhanasQuery, totalMantras } from "@/lib/sadhana";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -11,16 +12,17 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { title: "Dashboard — Sadhana Tracker" },
       {
         name: "description",
-        content: "Veja o progresso de todas as suas sadhanas em um só lugar.",
+        content: "See the progress of every sadhana of yours in one place.",
       },
       { property: "og:title", content: "Dashboard — Sadhana Tracker" },
-      { property: "og:description", content: "O progresso da sua prática diária." },
+      { property: "og:description", content: "The progress of your daily practice." },
     ],
   }),
   component: Dashboard,
 });
 
 function Dashboard() {
+  const { t, locale } = useT();
   const sadhanas = useQuery(sadhanasQuery);
   const logs = useQuery(logsQuery);
 
@@ -31,24 +33,27 @@ function Dashboard() {
     <main className="space-y-10">
       <header className="space-y-2">
         <p className="text-[10px] uppercase tracking-widest-sm text-muted-foreground">
-          Sua prática
+          {t("dashboard.eyebrow")}
         </p>
-        <h1 className="font-serif text-3xl">Dashboard</h1>
+        <h1 className="font-serif text-3xl">{t("dashboard.title")}</h1>
         <p className="text-sm text-muted-foreground">
-          {formatNumber(totalGeral)} mantras recitados em {allLogs.length}{" "}
-          {allLogs.length === 1 ? "sessão" : "sessões"}.
+          {t("dashboard.summary", {
+            mantras: formatNumber(totalGeral, locale),
+            count: allLogs.length,
+            sessions: t(allLogs.length === 1 ? "dashboard.session" : "dashboard.sessions"),
+          })}
         </p>
       </header>
 
       {sadhanas.isLoading ? (
-        <p className="text-sm text-muted-foreground">Carregando…</p>
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       ) : (sadhanas.data ?? []).length === 0 ? (
         <div className="border border-border px-6 py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            Você ainda não tem sadhanas cadastradas.
+            {t("dashboard.empty")}
           </p>
           <Button asChild className="mt-6 text-xs uppercase tracking-widest-sm">
-            <Link to="/nova-sadhana">Criar primeira Sadhana</Link>
+            <Link to="/nova-sadhana">{t("dashboard.createFirst")}</Link>
           </Button>
         </div>
       ) : (
