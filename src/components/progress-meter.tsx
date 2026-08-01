@@ -1,7 +1,9 @@
+import { useT } from "@/lib/i18n";
 import { formatNumber, progressoPercentual } from "@/lib/sadhana";
 
 export function ProgressBar({ feitos, meta }: { feitos: number; meta: number }) {
   const pct = progressoPercentual(feitos, meta);
+  const { t, locale } = useT();
   return (
     <div className="space-y-2">
       <div className="h-px w-full bg-border">
@@ -12,7 +14,10 @@ export function ProgressBar({ feitos, meta }: { feitos: number; meta: number }) 
       </div>
       <div className="flex items-baseline justify-between text-xs text-muted-foreground">
         <span>
-          {formatNumber(feitos)} / {formatNumber(meta)} mantras
+          {t("progress.mantrasOf", {
+            done: formatNumber(feitos, locale),
+            goal: formatNumber(meta, locale),
+          })}
         </span>
         <span className="tabular-nums text-foreground">{pct.toFixed(1)}%</span>
       </div>
@@ -30,6 +35,7 @@ export function ProgressRing({
   size?: number;
 }) {
   const pct = progressoPercentual(feitos, meta);
+  const { t } = useT();
   const radius = size / 2 - 6;
   const circumference = 2 * Math.PI * radius;
 
@@ -59,7 +65,7 @@ export function ProgressRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-serif text-3xl tabular-nums">{pct.toFixed(0)}%</span>
         <span className="text-[10px] uppercase tracking-widest-sm text-muted-foreground">
-          concluído
+          {t("progress.completed")}
         </span>
       </div>
     </div>
