@@ -58,6 +58,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          language: string
           theme_preference: string
           username: string
         }
@@ -66,6 +67,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          language?: string
           theme_preference?: string
           username: string
         }
@@ -74,6 +76,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          language?: string
           theme_preference?: string
           username?: string
         }

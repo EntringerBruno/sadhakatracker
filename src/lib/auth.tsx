@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { LANG_STORAGE_KEY, normalizeLang, type Lang } from "@/lib/i18n";
 
 export type Theme = "dark" | "light";
 
@@ -12,6 +13,7 @@ type Profile = {
   username: string;
   avatar_url: string | null;
   theme_preference: string;
+  language: string;
   created_at: string;
 };
 
@@ -23,6 +25,8 @@ type AuthContextValue = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  lang: Lang;
+  setLang: (lang: Lang) => void;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -40,11 +44,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [theme, setThemeState] = useState<Theme>("dark");
+  const [lang, setLangState] = useState<Lang>("en");
   const queryClient = useQueryClient();
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setLangState(normalizeLang(window.localStorage.getItem(LANG_STORAGE_KEY)));
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
@@ -72,6 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (data) {
       setProfile(data as Profile);
       setThemeState(data.theme_preference === "light" ? "light" : "dark");
+      setLangState(normalizeLang((data as Profile).language));
     }
   }, [userId]);
 
@@ -84,6 +99,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setThemeState(next);
       if (userId) {
         void supabase.from("profiles").update({ theme_preference: next }).eq("id", userId);
+      }
+    },
+    [userId],
+  );
+
+  const setLang = useCallback(
+    (next: Lang) => {
+      setLangState(next);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(LANG_STORAGE_KEY, next);
+      }
+      if (userId) {
+        void supabase.from("profiles").update({ language: next }).eq("id", userId);
       }
     },
     [userId],
@@ -104,10 +132,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       theme,
       setTheme,
       toggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
+      lang,
+      setLang,
       refreshProfile: loadProfile,
       signOut,
     }),
-    [session, profile, loading, theme, setTheme, loadProfile, signOut],
+    [session, profile, loading, theme, setTheme, lang, setLang, loadProfile, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

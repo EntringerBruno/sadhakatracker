@@ -13,11 +13,13 @@ import {
 import { toast } from "sonner";
 
 import { ProgressRing } from "@/components/progress-meter";
+import { DeleteSadhanaDialog } from "@/components/delete-sadhana-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/lib/i18n";
 import {
   MANTRAS_POR_VOLTA,
   formatDate,
@@ -29,14 +31,14 @@ import {
 export const Route = createFileRoute("/_authenticated/sadhana/$id")({
   head: () => ({
     meta: [
-      { title: "Detalhe da Sadhana — Sadhana Tracker" },
+      { title: "Sadhana detail — Sadhana Tracker" },
       {
         name: "description",
         content:
-          "Progresso total, histórico completo de práticas e evolução ao longo do tempo desta sadhana.",
+          "Total progress, full practice history and evolution over time for this sadhana.",
       },
-      { property: "og:title", content: "Detalhe da Sadhana — Sadhana Tracker" },
-      { property: "og:description", content: "Histórico e evolução da sua prática." },
+      { property: "og:title", content: "Sadhana detail — Sadhana Tracker" },
+      { property: "og:description", content: "History and evolution of your practice." },
     ],
   }),
   component: SadhanaDetail,
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/_authenticated/sadhana/$id")({
 
 function SadhanaDetail() {
   const { id } = Route.useParams();
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const sadhanas = useQuery(sadhanasQuery);
   const logs = useQuery(logsQuery);
@@ -66,20 +69,20 @@ function SadhanaDetail() {
       .map((log) => {
         acumulado += log.mantras_desta_sessao;
         return {
-          data: new Date(log.data_pratica).toLocaleDateString("pt-BR", {
+          data: new Date(log.data_pratica).toLocaleDateString(locale, {
             day: "2-digit",
             month: "2-digit",
           }),
           acumulado,
         };
       });
-  }, [sadhanaLogs]);
+  }, [sadhanaLogs, locale]);
 
   async function registrarPratica(event: React.FormEvent) {
     event.preventDefault();
     const n = Number(voltas);
     if (!Number.isInteger(n) || n <= 0 || n > 1000000) {
-      toast.error("Informe um número de voltas válido.");
+      toast.error(t("detail.invalidRounds"));
       return;
     }
     setSaving(true);
@@ -87,7 +90,7 @@ function SadhanaDetail() {
     const userId = userData.user?.id;
     if (!userId) {
       setSaving(false);
-      toast.error("Sessão expirada. Entre novamente.");
+      toast.error(t("common.sessionExpired"));
       return;
     }
     const { error } = await supabase.from("practice_logs").insert({
@@ -98,21 +101,23 @@ function SadhanaDetail() {
     });
     setSaving(false);
     if (error) {
-      toast.error("Não foi possível registrar a prática.");
+      toast.error(t("detail.logFailed"));
       return;
     }
     setVoltas("");
     setObservacoes("");
     await queryClient.invalidateQueries();
-    toast.success(`+${formatNumber(n * MANTRAS_POR_VOLTA)} mantras registrados`);
+    toast.success(
+      t("detail.logged", { mantras: formatNumber(n * MANTRAS_POR_VOLTA, locale) }),
+    );
   }
 
   if (sadhanas.isLoading) {
-    return <p className="text-sm text-muted-foreground">Carregando…</p>;
+    return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
 
   if (!sadhana) {
-    return <p className="text-sm text-muted-foreground">Sadhana não encontrada.</p>;
+    return <p className="text-sm text-muted-foreground">{t("detail.notFound")}</p>;
   }
 
   return (
@@ -128,32 +133,37 @@ function SadhanaDetail() {
         <ProgressRing feitos={feitos} meta={sadhana.meta_total_mantras} />
         <dl className="grid w-full max-w-xs gap-4 text-sm sm:w-auto">
           <div className="flex justify-between gap-8">
-            <dt className="text-muted-foreground">Mantras feitos</dt>
-            <dd className="tabular-nums">{formatNumber(feitos)}</dd>
+            <dt className="text-muted-foreground">{t("detail.mantrasDone")}</dt>
+            <dd className="tabular-nums">{formatNumber(feitos, locale)}</dd>
           </div>
           <div className="flex justify-between gap-8">
-            <dt className="text-muted-foreground">Meta</dt>
-            <dd className="tabular-nums">{formatNumber(sadhana.meta_total_mantras)}</dd>
-          </div>
-          <div className="flex justify-between gap-8">
-            <dt className="text-muted-foreground">Voltas totais</dt>
+            <dt className="text-muted-foreground">{t("detail.goal")}</dt>
             <dd className="tabular-nums">
-              {formatNumber(sadhanaLogs.reduce((s, l) => s + l.voltas_realizadas, 0))}
+              {formatNumber(sadhana.meta_total_mantras, locale)}
             </dd>
           </div>
           <div className="flex justify-between gap-8">
-            <dt className="text-muted-foreground">Sessões</dt>
+            <dt className="text-muted-foreground">{t("detail.totalRounds")}</dt>
+            <dd className="tabular-nums">
+              {formatNumber(
+                sadhanaLogs.reduce((s, l) => s + l.voltas_realizadas, 0),
+                locale,
+              )}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-8">
+            <dt className="text-muted-foreground">{t("detail.sessions")}</dt>
             <dd className="tabular-nums">{sadhanaLogs.length}</dd>
           </div>
         </dl>
       </section>
 
       <section className="space-y-5">
-        <h2 className="font-serif text-2xl">Registrar prática</h2>
+        <h2 className="font-serif text-2xl">{t("detail.logTitle")}</h2>
         <form onSubmit={registrarPratica} className="max-w-md space-y-4">
           <div className="space-y-2">
             <Label htmlFor="voltas-hoje" className="text-xs uppercase tracking-widest-sm">
-              Quantas voltas dei hoje
+              {t("detail.roundsToday")}
             </Label>
             <Input
               id="voltas-hoje"
@@ -164,12 +174,14 @@ function SadhanaDetail() {
               onChange={(e) => setVoltas(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              {formatNumber(Number(voltas || 0) * MANTRAS_POR_VOLTA)} mantras nesta sessão
+              {t("detail.sessionMantras", {
+                mantras: formatNumber(Number(voltas || 0) * MANTRAS_POR_VOLTA, locale),
+              })}
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="obs" className="text-xs uppercase tracking-widest-sm">
-              Observações (opcional)
+              {t("detail.notes")}
             </Label>
             <Textarea
               id="obs"
@@ -184,14 +196,14 @@ function SadhanaDetail() {
             className="text-xs uppercase tracking-widest-sm"
             disabled={saving}
           >
-            {saving ? "Salvando…" : "Salvar prática"}
+            {saving ? t("common.saving") : t("detail.saveLog")}
           </Button>
         </form>
       </section>
 
       {chartData.length > 1 && (
         <section className="space-y-5">
-          <h2 className="font-serif text-2xl">Evolução</h2>
+          <h2 className="font-serif text-2xl">{t("detail.chartTitle")}</h2>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
@@ -224,18 +236,20 @@ function SadhanaDetail() {
       )}
 
       <section className="space-y-5">
-        <h2 className="font-serif text-2xl">Histórico</h2>
+        <h2 className="font-serif text-2xl">{t("detail.historyTitle")}</h2>
         {sadhanaLogs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhuma prática registrada ainda.</p>
+          <p className="text-sm text-muted-foreground">{t("detail.historyEmpty")}</p>
         ) : (
           <ul className="divide-y divide-border border-y border-border">
             {sadhanaLogs.map((log) => (
               <li key={log.id} className="space-y-1 py-4">
                 <div className="flex items-baseline justify-between gap-4 text-sm">
-                  <span>{formatDate(log.data_pratica)}</span>
+                  <span>{formatDate(log.data_pratica, locale)}</span>
                   <span className="tabular-nums text-muted-foreground">
-                    {formatNumber(log.voltas_realizadas)} voltas ·{" "}
-                    {formatNumber(log.mantras_desta_sessao)} mantras
+                    {t("detail.historyRow", {
+                      rounds: formatNumber(log.voltas_realizadas, locale),
+                      mantras: formatNumber(log.mantras_desta_sessao, locale),
+                    })}
                   </span>
                 </div>
                 {log.observacoes && (
@@ -245,6 +259,17 @@ function SadhanaDetail() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="space-y-4 border-t border-border pt-8">
+        <h2 className="font-serif text-2xl">{t("detail.dangerTitle")}</h2>
+        <p className="max-w-md text-sm text-muted-foreground">{t("detail.dangerLede")}</p>
+        <DeleteSadhanaDialog
+          id={sadhana.id}
+          name={sadhana.nome_sadhana}
+          logCount={sadhanaLogs.length}
+          redirectTo
+        />
       </section>
     </main>
   );
