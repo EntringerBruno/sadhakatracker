@@ -8,35 +8,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/lib/i18n";
 import { MANTRAS_POR_VOLTA, formatNumber } from "@/lib/sadhana";
 
 export const Route = createFileRoute("/_authenticated/nova-sadhana")({
   head: () => ({
     meta: [
-      { title: "Nova Sadhana — Sadhana Tracker" },
+      { title: "New Sadhana — Sadhana Tracker" },
       {
         name: "description",
-        content: "Cadastre uma nova sadhana com mantra, meta total e voltas já realizadas.",
+        content: "Register a new sadhana with mantra, total goal and rounds already done.",
       },
-      { property: "og:title", content: "Nova Sadhana — Sadhana Tracker" },
-      { property: "og:description", content: "Defina o mantra e a meta da sua nova prática." },
+      { property: "og:title", content: "New Sadhana — Sadhana Tracker" },
+      { property: "og:description", content: "Set the mantra and goal of your new practice." },
     ],
   }),
   component: NovaSadhana,
 });
 
-const schema = z.object({
-  nome_sadhana: z.string().trim().min(2, "Informe o nome da sadhana").max(120),
-  mantra_executado: z.string().trim().min(2, "Informe o mantra executado").max(300),
-  meta_total_mantras: z
-    .number({ invalid_type_error: "Informe a meta de mantras" })
-    .int()
-    .min(1, "A meta deve ser maior que zero")
-    .max(100000000),
-  voltas_iniciais: z.number().int().min(0).max(1000000),
-});
-
 function NovaSadhana() {
+  const { t, locale } = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
@@ -53,6 +44,16 @@ function NovaSadhana() {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    const schema = z.object({
+      nome_sadhana: z.string().trim().min(2, t("new.errorName")).max(120),
+      mantra_executado: z.string().trim().min(2, t("new.errorMantra")).max(300),
+      meta_total_mantras: z
+        .number({ invalid_type_error: t("new.errorGoal") })
+        .int()
+        .min(1, t("new.errorGoal"))
+        .max(100000000),
+      voltas_iniciais: z.number().int().min(0).max(1000000),
+    });
     const parsed = schema.safeParse({
       nome_sadhana: form.nome_sadhana,
       mantra_executado: form.mantra_executado,
@@ -60,7 +61,7 @@ function NovaSadhana() {
       voltas_iniciais: Number(form.voltas_iniciais || 0),
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message ?? "Dados inválidos");
+      toast.error(parsed.error.errors[0]?.message ?? t("common.invalidData"));
       return;
     }
 
@@ -69,7 +70,7 @@ function NovaSadhana() {
     const userId = userData.user?.id;
     if (!userId) {
       setSubmitting(false);
-      toast.error("Sessão expirada. Entre novamente.");
+      toast.error(t("common.sessionExpired"));
       return;
     }
 
@@ -86,7 +87,7 @@ function NovaSadhana() {
 
     if (error || !sadhana) {
       setSubmitting(false);
-      toast.error("Não foi possível criar a sadhana.");
+      toast.error(t("new.errorCreate"));
       return;
     }
 
@@ -96,12 +97,12 @@ function NovaSadhana() {
         user_id: userId,
         voltas_realizadas: parsed.data.voltas_iniciais,
       });
-      if (logError) toast.error("Sadhana criada, mas o registro inicial falhou.");
+      if (logError) toast.error(t("new.errorInitialLog"));
     }
 
     await queryClient.invalidateQueries();
     setSubmitting(false);
-    toast.success("Sadhana criada.");
+    toast.success(t("new.created"));
     void navigate({ to: "/sadhana/$id", params: { id: sadhana.id } });
   }
 
@@ -111,15 +112,15 @@ function NovaSadhana() {
     <main className="mx-auto max-w-md space-y-8">
       <header className="space-y-2">
         <p className="text-[10px] uppercase tracking-widest-sm text-muted-foreground">
-          Cadastro
+          {t("new.eyebrow")}
         </p>
-        <h1 className="font-serif text-3xl">Nova Sadhana</h1>
+        <h1 className="font-serif text-3xl">{t("new.title")}</h1>
       </header>
 
       <form onSubmit={onSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="nome" className="text-xs uppercase tracking-widest-sm">
-            Nome da Sadhana
+            {t("new.name")}
           </Label>
           <Input
             id="nome"
@@ -131,7 +132,7 @@ function NovaSadhana() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="mantra" className="text-xs uppercase tracking-widest-sm">
-            Mantra executado
+            {t("new.mantra")}
           </Label>
           <Input
             id="mantra"
@@ -143,7 +144,7 @@ function NovaSadhana() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="meta" className="text-xs uppercase tracking-widest-sm">
-            Total de mantras a serem feitos
+            {t("new.goal")}
           </Label>
           <Input
             id="meta"
@@ -156,7 +157,7 @@ function NovaSadhana() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="voltas" className="text-xs uppercase tracking-widest-sm">
-            Voltas já dadas na última prática
+            {t("new.initialRounds")}
           </Label>
           <Input
             id="voltas"
@@ -166,7 +167,10 @@ function NovaSadhana() {
             onChange={(e) => update("voltas_iniciais", e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            {formatNumber(previewMantras)} mantras ({MANTRAS_POR_VOLTA} por volta)
+            {t("new.preview", {
+              mantras: formatNumber(previewMantras, locale),
+              per: MANTRAS_POR_VOLTA,
+            })}
           </p>
         </div>
 
@@ -175,7 +179,7 @@ function NovaSadhana() {
           className="w-full text-xs uppercase tracking-widest-sm"
           disabled={submitting}
         >
-          {submitting ? "Salvando…" : "Criar Sadhana"}
+          {submitting ? t("common.saving") : t("new.submit")}
         </Button>
       </form>
     </main>
