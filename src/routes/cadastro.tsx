@@ -6,11 +6,6 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
@@ -46,13 +41,22 @@ function SignUpPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
-  const [code, setCode] = useState("");
-  const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
+  const [linkError, setLinkError] = useState(false);
 
   useEffect(() => {
     if (!loading && session) void navigate({ to: "/dashboard", replace: true });
   }, [loading, session, navigate]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (hash.get("error") || hash.get("error_code")) {
+      setSent(true);
+      setLinkError(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   function update(key: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -85,6 +89,8 @@ function SignUpPage() {
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
+        emailRedirectTo:
+          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : undefined,
         data: {
           full_name: parsed.data.full_name,
           username: parsed.data.username,
@@ -106,28 +112,7 @@ function SignUpPage() {
     }
 
     setSent(true);
-    toast.success(t("signup.codeSent"));
-  }
-
-  async function onVerify(event: React.FormEvent) {
-    event.preventDefault();
-    if (!/^\d{6}$/.test(code)) {
-      toast.error(t("signup.codeInvalid"));
-      return;
-    }
-    setVerifying(true);
-    const { error } = await supabase.auth.verifyOtp({
-      email: form.email.trim(),
-      token: code,
-      type: "signup",
-    });
-    setVerifying(false);
-    if (error) {
-      toast.error(t("signup.codeWrong"));
-      return;
-    }
-    toast.success(t("signup.verified"));
-    void navigate({ to: "/dashboard", replace: true });
+    toast.success(t("signup.linkSent"));
   }
 
   async function onResend() {
@@ -135,8 +120,13 @@ function SignUpPage() {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: form.email.trim(),
+      options: {
+        emailRedirectTo:
+          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : undefined,
+      },
     });
     setResending(false);
+    if (!error) setLinkError(false);
     toast[error ? "error" : "success"](
       error ? t("signup.resendFailed") : t("signup.resent"),
     );
@@ -147,37 +137,17 @@ function SignUpPage() {
       <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 text-center">
         <h1 className="font-serif text-3xl">{t("signup.verifyTitle")}</h1>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          {t("signup.verifyLede", { email: form.email })}
+          {linkError
+            ? t("signup.linkExpired")
+            : t("signup.verifyLede", { email: form.email })}
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          {t("signup.spamHint")}
         </p>
 
-        <form onSubmit={onVerify} className="mt-8 space-y-6">
-          <div className="space-y-3">
-            <Label className="text-xs uppercase tracking-widest-sm">
-              {t("signup.codeLabel")}
-            </Label>
-            <div className="flex justify-center">
-              <InputOTP maxLength={6} value={code} onChange={setCode}>
-                <InputOTPGroup>
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <InputOTPSlot key={i} index={i} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-col items-center gap-1">
           <Button
-            type="submit"
             className="w-full text-xs uppercase tracking-widest-sm"
-            disabled={verifying}
-          >
-            {verifying ? t("signup.verifying") : t("signup.verify")}
-          </Button>
-        </form>
-
-        <div className="mt-6 flex flex-col items-center gap-1">
-          <Button
-            variant="ghost"
-            className="text-xs uppercase tracking-widest-sm"
             onClick={onResend}
             disabled={resending}
           >
@@ -185,10 +155,17 @@ function SignUpPage() {
           </Button>
           <Button
             variant="ghost"
+            className="text-xs uppercase tracking-widest-sm"
+            onClick={() => void navigate({ to: "/login" })}
+          >
+            {t("signup.goToLogin")}
+          </Button>
+          <Button
+            variant="ghost"
             className="text-xs uppercase tracking-widest-sm text-muted-foreground"
             onClick={() => {
               setSent(false);
-              setCode("");
+              setLinkError(false);
             }}
           >
             {t("signup.changeEmail")}
