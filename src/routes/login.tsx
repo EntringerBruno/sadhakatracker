@@ -32,6 +32,8 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     if (!loading && session) void navigate({ to: "/dashboard", replace: true });
@@ -52,14 +54,28 @@ function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword(parsed.data);
     setSubmitting(false);
     if (error) {
-      toast.error(
-        error.message.toLowerCase().includes("confirm")
-          ? t("login.errorConfirm")
-          : t("login.errorCredentials"),
-      );
+      const unconfirmed = error.message.toLowerCase().includes("confirm");
+      setNeedsConfirm(unconfirmed);
+      toast.error(unconfirmed ? t("login.errorConfirm") : t("login.errorCredentials"));
       return;
     }
     void navigate({ to: "/dashboard", replace: true });
+  }
+
+  async function onResend() {
+    setResending(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: {
+        emailRedirectTo:
+          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : "",
+      },
+    });
+    setResending(false);
+    toast[error ? "error" : "success"](
+      error ? t("signup.resendFailed") : t("signup.resent"),
+    );
   }
 
   return (
@@ -104,6 +120,22 @@ function LoginPage() {
           {submitting ? t("login.submitting") : t("login.submit")}
         </Button>
       </form>
+
+      {needsConfirm ? (
+        <div className="mt-6 rounded-md border border-border p-4 text-center">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t("login.errorConfirm")} {t("signup.spamHint")}
+          </p>
+          <Button
+            variant="ghost"
+            className="mt-2 text-xs uppercase tracking-widest-sm"
+            onClick={onResend}
+            disabled={resending}
+          >
+            {resending ? t("signup.resending") : t("signup.resend")}
+          </Button>
+        </div>
+      ) : null}
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         {t("login.noAccount")}{" "}
