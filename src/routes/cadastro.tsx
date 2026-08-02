@@ -43,6 +43,8 @@ function SignUpPage() {
   const [sent, setSent] = useState(false);
   const [resending, setResending] = useState(false);
   const [linkError, setLinkError] = useState(false);
+  const redirectTo =
+    typeof window !== "undefined" ? `${window.location.origin}/cadastro` : "";
 
   useEffect(() => {
     if (!loading && session) void navigate({ to: "/dashboard", replace: true });
@@ -89,8 +91,7 @@ function SignUpPage() {
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        emailRedirectTo:
-          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : undefined,
+        emailRedirectTo: redirectTo,
         data: {
           full_name: parsed.data.full_name,
           username: parsed.data.username,
@@ -120,10 +121,7 @@ function SignUpPage() {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: form.email.trim(),
-      options: {
-        emailRedirectTo:
-          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : undefined,
-      },
+      options: { emailRedirectTo: redirectTo },
     });
     setResending(false);
     if (!error) setLinkError(false);
