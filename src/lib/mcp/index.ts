@@ -1,4 +1,4 @@
-import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import { auth, defineMcp, type ToolDefinition } from "@lovable.dev/mcp-js";
 
 import createSadhanaTool from "./tools/create-sadhana";
 import getSadhanaTool from "./tools/get-sadhana";
@@ -19,5 +19,10 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [listSadhanasTool, getSadhanaTool, logPracticeTool, createSadhanaTool],
+  tools: [
+    listSadhanasTool,
+    getSadhanaTool,
+    logPracticeTool,
+    createSadhanaTool,
+  ] as unknown as ToolDefinition[],
 });
