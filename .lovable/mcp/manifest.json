@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://plfhrdahkcnlfiownqjq.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "sadhana-tracker",
+      "version": "0.1.0",
+      "title": "Sadhana Tracker"
+    },
+    "tools": [
+      {
+        "name": "list_sadhanas",
+        "title": "List sadhanas",
+        "description": "List the signed-in user's sadhanas with mantra, goal, total mantras chanted so far and progress percentage.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_sadhana",
+        "title": "Get sadhana detail",
+        "description": "Get one sadhana of the signed-in user with its full practice history (date, rounds, mantras per session, notes).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sadhana_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The sadhana id, as returned by list_sadhanas."
+            }
+          },
+          "required": [
+            "sadhana_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "log_practice",
+        "title": "Log a practice session",
+        "description": "Record a practice session for one of the signed-in user's sadhanas. Each mala round counts as 108 mantras and is added to that sadhana's total.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sadhana_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The sadhana id, as returned by list_sadhanas."
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Number of mala rounds completed."
+            },
+            "notes": {
+              "description": "Optional note about the session.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "date": {
+              "description": "Optional ISO 8601 UTC timestamp of the practice. Defaults to now.",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            }
+          },
+          "required": [
+            "sadhana_id",
+            "rounds"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_sadhana",
+        "title": "Create a sadhana",
+        "description": "Create a new sadhana (practice) for the signed-in user with a mantra and a total mantra goal.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120,
+              "description": "Name of the sadhana."
+            },
+            "mantra": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300,
+              "description": "Mantra being practiced."
+            },
+            "goal_mantras": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000,
+              "description": "Total number of mantras to be completed."
+            }
+          },
+          "required": [
+            "name",
+            "mantra",
+            "goal_mantras"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

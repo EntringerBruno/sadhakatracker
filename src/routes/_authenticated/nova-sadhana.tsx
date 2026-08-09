@@ -48,7 +48,7 @@ function NovaSadhana() {
       nome_sadhana: z.string().trim().min(2, t("new.errorName")).max(120),
       mantra_executado: z.string().trim().min(2, t("new.errorMantra")).max(300),
       meta_total_mantras: z
-        .number({ invalid_type_error: t("new.errorGoal") })
+        .number({ error: t("new.errorGoal") })
         .int()
         .min(1, t("new.errorGoal"))
         .max(100000000),
@@ -61,7 +61,7 @@ function NovaSadhana() {
       voltas_iniciais: Number(form.voltas_iniciais || 0),
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message ?? t("common.invalidData"));
+      toast.error(parsed.error.issues[0]?.message ?? t("common.invalidData"));
       return;
     }
 
