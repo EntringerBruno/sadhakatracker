@@ -61,7 +61,7 @@ function NovaSadhana() {
       voltas_iniciais: Number(form.voltas_iniciais || 0),
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message ?? t("common.invalidData"));
+      toast.error(parsed.error.issues[0]?.message ?? t("common.invalidData"));
       return;
     }
 

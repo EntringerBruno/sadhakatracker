@@ -82,7 +82,7 @@ function SignUpPage() {
       username: form.username.trim().toLowerCase(),
     });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message ?? t("common.invalidData"));
+      toast.error(parsed.error.issues[0]?.message ?? t("common.invalidData"));
       return;
     }
 
