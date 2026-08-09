@@ -1,4 +1,6 @@
-import { auth, defineMcp, type ToolDefinition } from "@lovable.dev/mcp-js";
+import { auth, defineMcp, type McpDefinitionInput } from "@lovable.dev/mcp-js";
+
+type McpTools = McpDefinitionInput["tools"];
 
 import createSadhanaTool from "./tools/create-sadhana";
 import getSadhanaTool from "./tools/get-sadhana";
@@ -24,5 +26,5 @@ export default defineMcp({
     getSadhanaTool,
     logPracticeTool,
     createSadhanaTool,
-  ] as unknown as ToolDefinition[],
+  ] as unknown as McpTools,
 });
