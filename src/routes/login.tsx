@@ -11,6 +11,9 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    next: typeof search['next'] === "string" ? search['next'] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Sign in — Sadhana Tracker" },
@@ -29,6 +32,16 @@ function LoginPage() {
   const { session, loading } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+
+  function goAfterAuth() {
+    if (safeNext) {
+      window.location.replace(safeNext);
+      return;
+    }
+    void navigate({ to: "/dashboard", replace: true });
+  }
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -36,8 +49,9 @@ function LoginPage() {
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) void navigate({ to: "/dashboard", replace: true });
-  }, [loading, session, navigate]);
+    if (!loading && session) goAfterAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, session, safeNext]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -59,7 +73,7 @@ function LoginPage() {
       toast.error(unconfirmed ? t("login.errorConfirm") : t("login.errorCredentials"));
       return;
     }
-    void navigate({ to: "/dashboard", replace: true });
+    goAfterAuth();
   }
 
   async function onResend() {
@@ -69,7 +83,9 @@ function LoginPage() {
       email: email.trim(),
       options: {
         emailRedirectTo:
-          typeof window !== "undefined" ? `${window.location.origin}/cadastro` : "",
+          typeof window !== "undefined"
+            ? `${window.location.origin}/cadastro${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`
+            : "",
       },
     });
     setResending(false);
