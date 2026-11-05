@@ -11,9 +11,8 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    next: typeof search['next'] === "string" ? search['next'] : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { next?: string } =>
+    typeof search["next"] === "string" ? { next: search["next"] } : {},
   head: () => ({
     meta: [
       { title: "Sign in — Sadhana Tracker" },

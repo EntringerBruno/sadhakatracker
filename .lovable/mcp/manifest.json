@@ -141,6 +141,70 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "update_sadhana",
+        "title": "Update a sadhana",
+        "description": "Update an existing sadhana's name, guru, mantra or parent sadhana link. Only provided fields change; pass parent_sadhana_id null to unlink.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sadhana_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "ID of the sadhana to update."
+            },
+            "name": {
+              "description": "New name.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120
+            },
+            "guru": {
+              "description": "Guru name; null to clear.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mantra": {
+              "description": "New mantra.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300
+            },
+            "parent_sadhana_id": {
+              "description": "ID of the parent (mother) sadhana; null to unlink.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "sadhana_id"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }
