@@ -85,32 +85,46 @@ export type Database = {
       sadhanas: {
         Row: {
           created_at: string
+          guru: string | null
           id: string
           mantra_executado: string
           meta_total_mantras: number
           nome_sadhana: string
+          parent_sadhana_id: string | null
           user_id: string
           voltas_por_sessao_padrao: number
         }
         Insert: {
           created_at?: string
+          guru?: string | null
           id?: string
           mantra_executado: string
           meta_total_mantras?: number
           nome_sadhana: string
+          parent_sadhana_id?: string | null
           user_id: string
           voltas_por_sessao_padrao?: number
         }
         Update: {
           created_at?: string
+          guru?: string | null
           id?: string
           mantra_executado?: string
           meta_total_mantras?: number
           nome_sadhana?: string
+          parent_sadhana_id?: string | null
           user_id?: string
           voltas_por_sessao_padrao?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sadhanas_parent_sadhana_id_fkey"
+            columns: ["parent_sadhana_id"]
+            isOneToOne: false
+            referencedRelation: "sadhanas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

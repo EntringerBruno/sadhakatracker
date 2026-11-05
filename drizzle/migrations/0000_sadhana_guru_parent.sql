@@ -1,0 +1,1 @@
+ALTER TABLE public.sadhanas ADD COLUMN IF NOT EXISTS guru text, ADD COLUMN IF NOT EXISTS parent_sadhana_id uuid REFERENCES public.sadhanas(id) ON DELETE SET NULL;
