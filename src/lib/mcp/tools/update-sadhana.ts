@@ -41,7 +41,7 @@ export default defineTool({
         // Walk up the chain to prevent cycles (RLS ensures parent belongs to user).
         let cursor: string | null = parent_sadhana_id;
         for (let i = 0; cursor && i < 50; i++) {
-          const res = await supabase.from("sadhanas").select("id, parent_sadhana_id").eq("id", cursor).maybeSingle();
+          const res: { data: { id: string; parent_sadhana_id: string | null } | null; error: { message: string } | null } = await supabase.from("sadhanas").select("id, parent_sadhana_id").eq("id", cursor).maybeSingle();
           if (res.error) return err(res.error.message);
           if (!res.data) return err(i === 0 ? "Parent sadhana not found." : "Broken parent chain.");
           if (res.data.parent_sadhana_id === sadhana_id) return err("This link would create a cycle.");
